@@ -742,6 +742,22 @@ class BuildTests(PathAssertionMixin, unittest.TestCase):
 
     @tempdir(
         files={
+            'test/foo.md': (
+                '[bar](bar.md#:~:text=page2), '
+                '[bar2](bar.md#page2-heading:~:text=page2), '
+                '[self](#:~:text=page2)'
+            ),
+            'test/bar.md': '## page2 heading',
+        }
+    )
+    @tempdir()
+    def test_anchor_text_fragment_no_warning(self, site_dir, docs_dir):
+        cfg = load_config(docs_dir=docs_dir, site_dir=site_dir, validation={'anchors': 'warn'})
+        with self._assert_build_logs(''):
+            build.build(cfg)
+
+    @tempdir(
+        files={
             'test/foo.md': '[bar](bar.md#heading1)',
             'test/bar.md': '## heading1',
         }

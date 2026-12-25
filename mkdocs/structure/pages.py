@@ -306,6 +306,11 @@ class Page(StructureItem):
             return
         for to_file, links in self.links_to_anchors.items():
             for anchor, original_link in links.items():
+                # A text fragment directive (`:~:text=...`) is not an anchor;
+                # only the fragment before it can name one.
+                anchor, _, _directive = anchor.partition(':~:')
+                if not anchor:
+                    continue
                 page = to_file.page
                 if page is None:
                     continue
